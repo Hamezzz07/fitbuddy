@@ -1,0 +1,217 @@
+<mxfile host="app.diagrams.net" modified="2026-08-20T13:15:00.000Z" agent="FitBuddy Master Suite" version="22.0.0">
+  
+  <!-- ===================================================================
+       PAGE 1: DFD LEVEL 0 (CONTEXT DIAGRAM)
+  =================================================================== -->
+  <diagram id="page-dfd0" name="1. DFD Level 0 (Context Diagram)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Admin Entity -->
+        <mxCell id="entity_admin_0" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Admin&lt;/b&gt;&lt;br&gt;(ผู้ดูแลระบบ)" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="80" y="240" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Process 0 -->
+        <mxCell id="proc_0" value="&lt;b style=&quot;font-size: 18px;&quot;&gt;0&lt;/b&gt;&lt;hr&gt;&lt;b style=&quot;font-size: 15px;&quot;&gt;ระบบจัดกิจกรรมและ&lt;br&gt;หาเพื่อนเล่นกีฬา FitBuddy&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="450" y="220" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- User Entity -->
+        <mxCell id="entity_user_0" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;User&lt;/b&gt;&lt;br&gt;(ผู้ใช้งาน / Host)" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="920" y="240" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Admin -> Process 0 (Top Arrow) -->
+        <mxCell id="flow_adm_in" value="ล็อกอิน / จัดการสมาชิก / ลบกิจกรรม" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="entity_admin_0" target="proc_0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="260" />
+              <mxPoint x="340" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Process 0 -> Admin (Bottom Arrow) -->
+        <mxCell id="flow_adm_out" value="รายงานสถิติ / ข้อมูลแดชบอร์ด / แจ้งเตือน" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="proc_0" target="entity_admin_0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="310" />
+              <mxPoint x="340" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- User -> Process 0 (Top Arrow) -->
+        <mxCell id="flow_usr_in" value="ล็อกอิน / สมัคร / สร้างแมตช์ / ขอร่วม / แชท" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="entity_user_0" target="proc_0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="260" />
+              <mxPoint x="820" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Process 0 -> User (Bottom Arrow) -->
+        <mxCell id="flow_usr_out" value="รายการแมตช์ / ผลอนุมัติ / แชท / แจ้งเตือน" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="proc_0" target="entity_user_0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="310" />
+              <mxPoint x="820" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ===================================================================
+       PAGE 2: DFD LEVEL 1 (5 MAIN PROCESSES)
+  =================================================================== -->
+  <diagram id="page-dfd1" name="2. DFD Level 1 (Full Flow)">
+    <mxGraphModel dx="1200" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1100" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Admin Entity -->
+        <mxCell id="adm1" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Admin&lt;/b&gt;&lt;br&gt;(ผู้ดูแลระบบ)" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="150" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Processes 1.0 -> 5.0 -->
+        <mxCell id="p1" value="&lt;b style=&quot;font-size: 15px;&quot;&gt;1.0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;จัดการข้อมูลผู้ใช้&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; size=&quot;1&quot;&gt;(สมัครสมาชิก / ล็อกอิน / โปรไฟล์)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="440" y="70" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p2" value="&lt;b style=&quot;font-size: 15px;&quot;&gt;2.0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;จัดการกิจกรรมกีฬา&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; size=&quot;1&quot;&gt;(สร้างแมตช์ / ค้นหา / ปักหมุด)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="440" y="240" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p3" value="&lt;b style=&quot;font-size: 15px;&quot;&gt;3.0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;ระบบแมตช์และสมาชิก&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; size=&quot;1&quot;&gt;(ขอเข้าร่วม / อนุมัติ / เตะสมาชิก)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="440" y="410" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p4" value="&lt;b style=&quot;font-size: 15px;&quot;&gt;4.0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;ระบบเพื่อนและแชท&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; size=&quot;1&quot;&gt;(ขอเป็นเพื่อน / แชท 1-on-1 / แชทกลุ่ม)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="440" y="580" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p5" value="&lt;b style=&quot;font-size: 15px;&quot;&gt;5.0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;ระบบรายงานและจัดการ&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; size=&quot;1&quot;&gt;(แดชบอร์ดสถิติ / ตรวจสอบระบบ)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="440" y="750" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Data Stores D1 -> D4 -->
+        <mxCell id="d1" value="&lt;b&gt;D1&lt;/b&gt; | ข้อมูลผู้ใช้งาน (users)" style="shape=partialRectangle;top=0;bottom=0;fillColor=#ffffff;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="85" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2" value="&lt;b&gt;D2&lt;/b&gt; | ข้อมูลกิจกรรมกีฬา (matches)" style="shape=partialRectangle;top=0;bottom=0;fillColor=#ffffff;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="255" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3" value="&lt;b&gt;D3&lt;/b&gt; | สมาชิกในกิจกรรม (members)" style="shape=partialRectangle;top=0;bottom=0;fillColor=#ffffff;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="425" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d4" value="&lt;b&gt;D4&lt;/b&gt; | ข้อมูลเพื่อน &amp; แชท (chats)" style="shape=partialRectangle;top=0;bottom=0;fillColor=#ffffff;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="595" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- User Entity -->
+        <mxCell id="usr1" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;User&lt;/b&gt;&lt;br&gt;(ผู้ใช้งาน / Host)" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=2;strokeColor=#0f172a;fillColor=#ffffff;fontFamily=Sarabun;" vertex="1" parent="1">
+          <mxGeometry x="830" y="750" width="180" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Connectors -->
+        <mxCell id="c_adm_p1" value="เข้าสู่ระบบแอดมิน" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="adm1" target="p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_adm_p2" value="ตรวจสอบ / ลบกิจกรรม" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="adm1" target="p2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_adm_p5" value="ดูรายงานสถิติรวม" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="adm1" target="p5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_p1_d1" value="บันทึก/ดึงสิทธิ์" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="p1" target="d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_p2_d2" value="บันทึกแมตช์" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="p2" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_p3_d3" value="บันทึกคำขอ/อนุมัติ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="p3" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_p4_d4" value="บันทึกแชท/เพื่อน" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="p4" target="d4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_p2_p3" value="ข้อมูลแมตช์" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=10;" edge="1" parent="1" source="p2" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_p3_p4" value="สิทธิ์ห้องแชท" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=10;" edge="1" parent="1" source="p3" target="p4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_usr_p1" value="สมัคร / ล็อกอิน / Onboarding" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="usr1" target="p1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="790" />
+              <mxPoint x="1080" y="30" />
+              <mxPoint x="560" y="30" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_usr_p3" value="ขอเข้าร่วม / อนุมัติ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="usr1" target="p3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="880" y="880" />
+              <mxPoint x="280" y="880" />
+              <mxPoint x="280" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_usr_p4" value="ส่งแชท / ขอเป็นเพื่อน" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="usr1" target="p4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="920" />
+              <mxPoint x="340" y="920" />
+              <mxPoint x="340" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_d2_usr" value="แสดงรายการแมตช์" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0f172a;strokeWidth=2;fontFamily=Sarabun;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="usr1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="280" />
+              <mxPoint x="1060" y="720" />
+              <mxPoint x="920" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+</mxfile>

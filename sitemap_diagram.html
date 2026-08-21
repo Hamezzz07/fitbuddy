@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แผนผังโครงสร้างเว็บไซต์ FitBuddy (Sitemap)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 15px;
+    }
+    .action-bar {
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      font-family: 'Prompt', sans-serif;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white;
+      box-shadow: 0 4px 18px rgba(3, 105, 161, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(3, 105, 161, 0.5); }
+    .btn-outline {
+      background: white;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Main Canvas Card */
+    #sitemapCard {
+      width: 1180px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 40px 48px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.06);
+      position: relative;
+    }
+
+    /* Top Main Banner */
+    .top-banner-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      position: relative;
+    }
+    .top-banner {
+      background: #0f2b5c;
+      color: white;
+      padding: 12px 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 20px rgba(15, 43, 92, 0.3);
+    }
+    .banner-icon { font-size: 26px; }
+    .banner-text h2 { font-size: 20px; font-weight: 800; }
+    .banner-text p { font-family: 'Outfit', sans-serif; font-size: 12px; color: #93c5fd; }
+
+    /* Auth row top left */
+    .auth-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-left: 20px;
+    }
+    .auth-card {
+      border-radius: 8px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      background: #fff;
+    }
+    .auth-blue { border: 1.5px solid #0284c7; }
+    .auth-green { border: 1.5px solid #16a34a; }
+    .auth-amber { border: 1.5px dashed #d97706; background: #fffbeb; }
+
+    .card-icon-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: white;
+    }
+    .bg-blue { background: #0284c7; }
+    .bg-green { background: #16a34a; }
+    .bg-amber { background: #d97706; }
+
+    .auth-text strong { display: block; font-size: 12.5px; color: #0f172a; }
+    .auth-text span { font-family: 'Fira Code', monospace; font-size: 10px; color: #64748b; }
+
+    /* Two Main Roles Hub */
+    .roles-hub {
+      display: grid;
+      grid-template-columns: 660px 400px;
+      gap: 30px;
+      margin-bottom: 25px;
+    }
+    .role-pill-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .role-pill {
+      padding: 8px 32px;
+      border-radius: 25px;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .role-user { background: #0284c7; }
+    .role-admin { background: #15803d; }
+
+    /* Module Grids */
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    /* Standard Sitemap Page Node */
+    .node-card {
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 125px;
+      justify-content: flex-start;
+      background: #ffffff;
+      transition: all 0.2s;
+    }
+    .node-user {
+      border: 1.5px solid #0284c7;
+    }
+    .node-admin {
+      border: 1.5px solid #16a34a;
+    }
+    .node-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .node-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .node-url {
+      font-family: 'Fira Code', monospace;
+      font-size: 9.5px;
+      color: #64748b;
+      margin: 4px 0;
+      word-break: break-all;
+    }
+    .node-desc {
+      font-size: 10px;
+      color: #64748b;
+      line-height: 1.3;
+      margin-top: auto;
+    }
+
+    /* Sub Node Connector (Tree branch) */
+    .sub-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub-branch-line {
+      width: 1.5px;
+      height: 14px;
+      background: #cbd5e1;
+    }
+    .node-sub {
+      border: 1.5px dashed #0284c7;
+      background: #f0f9ff;
+    }
+    .node-sub-admin {
+      border: 1.5px dashed #16a34a;
+      background: #f0fdf4;
+    }
+
+    /* Bottom Legends & Notes */
+    .bottom-info-row {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .legend-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 18px;
+      background: #f8fafc;
+      width: 480px;
+    }
+    .legend-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .legend-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    .notes-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 18px;
+      background: #f8fafc;
+      flex: 1;
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .notes-box strong { color: #0f172a; }
+
+    .doc-caption {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="action-bar">
+    <button class="btn btn-outline" onclick="window.history.back()">⬅️ กลับ</button>
+    <button class="btn btn-primary" onclick="downloadSitemap()">📸 บันทึกรูปภาพ Site Map คมชัดระดับ HD (PNG)</button>
+  </div>
+
+  <!-- THE SITEMAP CANVAS -->
+  <div id="sitemapCard">
+    <!-- Top System Header -->
+    <div class="top-banner-wrap">
+      <div class="top-banner">
+        <span class="banner-icon">🏋️</span>
+        <div class="banner-text">
+          <h2>ระบบ FitBuddy</h2>
+          <p>Sport Matching & Community Platform (Sitemap Architecture)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth & Onboarding Flow (Top Left) -->
+    <div class="auth-row">
+      <div class="auth-card auth-blue">
+        <div class="card-icon-sm bg-blue">🔑</div>
+        <div class="auth-text">
+          <strong>เข้าสู่ระบบ</strong>
+          <span>/login.php</span>
+        </div>
+      </div>
+
+      <div class="auth-card auth-green">
+        <div class="card-icon-sm bg-green">📝</div>
+        <div class="auth-text">
+          <strong>สมัครสมาชิก</strong>
+          <span>/register.php</span>
+        </div>
+      </div>
+
+      <div class="auth-card auth-amber">
+        <div class="card-icon-sm bg-amber">⚙️</div>
+        <div class="auth-text">
+          <strong>Onboarding</strong>
+          <span>/onboarding.php</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Main User Branches -->
+    <div class="roles-hub">
+      <!-- 1. USER & HOST BRANCH -->
+      <div>
+        <div class="role-pill-wrap">
+          <div class="role-pill role-user">
+            <span>👤</span> ผู้ใช้งานทั่วไป / ผู้จัดกิจกรรม (User / Host)
+          </div>
+        </div>
+
+        <div class="user-grid">
+          <!-- Col 1: Dashboard -->
+          <div class="node-card node-user">
+            <div class="node-icon">🏠</div>
+            <div class="node-title">หน้าแรก</div>
+            <div class="node-url">/dashboard.php</div>
+            <div class="node-desc">ฟีดกิจกรรมกีฬา & สรุปภาพรวม</div>
+          </div>
+
+          <!-- Col 2: Create Match -->
+          <div class="node-card node-user">
+            <div class="node-icon">➕</div>
+            <div class="node-title">สร้างกิจกรรม</div>
+            <div class="node-url">/create-match.php</div>
+            <div class="node-desc">กำหนดวันเวลา & พิกัดแผนที่</div>
+          </div>
+
+          <!-- Col 3: Search Match & Detail -->
+          <div class="sub-tree">
+            <div class="node-card node-user" style="width: 100%;">
+              <div class="node-icon">🔍</div>
+              <div class="node-title">ค้นหากิจกรรม</div>
+              <div class="node-url">/search-matches.php</div>
+              <div class="node-desc">กรองตามกีฬา/ย่าน</div>
+            </div>
+            <div class="sub-branch-line"></div>
+            <div class="node-card node-sub" style="width: 100%;">
+              <div class="node-icon">📋</div>
+              <div class="node-title">รายละเอียดแมตช์</div>
+              <div class="node-url">/match-detail.php</div>
+              <div class="node-desc">ดูพิกัด & แชทห้อง</div>
+            </div>
+          </div>
+
+          <!-- Col 4: My Matches & History -->
+          <div class="sub-tree">
+            <div class="node-card node-user" style="width: 100%;">
+              <div class="node-icon">🏆</div>
+              <div class="node-title">กิจกรรมของฉัน</div>
+              <div class="node-url">/my-matches.php</div>
+              <div class="node-desc">แมตช์ที่ฉันเป็น Host</div>
+            </div>
+            <div class="sub-branch-line"></div>
+            <div class="node-card node-sub" style="width: 100%;">
+              <div class="node-icon">📜</div>
+              <div class="node-title">ประวัติกิจกรรม</div>
+              <div class="node-url">/history.php</div>
+              <div class="node-desc">แมตช์ที่เคยเข้าร่วม</div>
+            </div>
+          </div>
+
+          <!-- Col 5: Profile & Friends -->
+          <div class="sub-tree">
+            <div class="node-card node-user" style="width: 100%;">
+              <div class="node-icon">👤</div>
+              <div class="node-title">โปรไฟล์</div>
+              <div class="node-url">/profile.php</div>
+              <div class="node-desc">แก้ไขข้อมูล/แกลเลอรี</div>
+            </div>
+            <div class="sub-branch-line"></div>
+            <div class="node-card node-sub" style="width: 100%;">
+              <div class="node-icon">💬</div>
+              <div class="node-title">เพื่อน & แชท</div>
+              <div class="node-url">/friends.php, /chat.php</div>
+              <div class="node-desc">แชทส่วนตัว 1-on-1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ADMIN BRANCH -->
+      <div>
+        <div class="role-pill-wrap">
+          <div class="role-pill role-admin">
+            <span>🛡️</span> ผู้ดูแลระบบ (Admin)
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- Col 1: Admin Dashboard -->
+          <div class="node-card node-admin">
+            <div class="node-icon">📊</div>
+            <div class="node-title">Dashboard</div>
+            <div class="node-url">/admin-dashboard.php</div>
+            <div class="node-desc">ภาพรวมข้อมูล & สถิติของระบบ</div>
+          </div>
+
+          <!-- Col 2: Admin Users -->
+          <div class="node-card node-admin">
+            <div class="node-icon">👥</div>
+            <div class="node-title">จัดการสมาชิก</div>
+            <div class="node-url">/admin-users.php</div>
+            <div class="node-desc">ตรวจสอบ / ระงับ / ลบบัญชีผู้ใช้</div>
+          </div>
+
+          <!-- Col 3: Admin Matches -->
+          <div class="node-card node-admin">
+            <div class="node-icon">⚽</div>
+            <div class="node-title">จัดการกิจกรรม</div>
+            <div class="node-url">/admin-matches.php</div>
+            <div class="node-desc">ตรวจสอบ / ลบกิจกรรมที่ไม่เหมาะสม</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Legends & Notes -->
+    <div class="bottom-info-row">
+      <div class="legend-box">
+        <div class="legend-title">คำอธิบายสัญลักษณ์</div>
+        <div class="legend-items">
+          <div class="legend-item">
+            <div class="legend-color" style="background: #0284c7;"></div>
+            <span>ส่วนของผู้ใช้งานทั่วไป (User)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #16a34a;"></div>
+            <span>ส่วนของผู้ดูแลระบบ (Admin)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #d97706;"></div>
+            <span>ส่วนตั้งค่าเริ่มต้น (Onboarding)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="border: 1.5px dashed #0284c7; background: #f0f9ff;"></div>
+            <span>หน้าย่อย / กระบวนการต่อเนื่อง</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>หมายเหตุ:</strong><br>
+        • ผู้ใช้งานทั่วไปสามารถเข้าถึงหน้าเมนูหลักได้หลังจากผ่านการตรวจสอบสิทธิ์ (Login)<br>
+        • หากเป็นสมาชิกใหม่ ระบบจะบังคับทำ Onboarding ก่อนเข้าใช้งานหน้าแรก<br>
+        • ผู้ดูแลระบบต้องเข้าสู่ระบบผ่าน <code>admin-login.php</code> เพื่อเข้าใช้งานส่วนควบคุม
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-caption">
+    ภาพที่ 3.3 แสดงการออกแบบแผนผังโครงสร้างเว็บไซต์ (Sitemap) ของระบบ FitBuddy
+  </div>
+
+  <script>
+    function downloadSitemap() {
+      const card = document.getElementById('sitemapCard');
+      html2canvas(card, {
+        backgroundColor: '#ffffff',
+        scale: 2.5 // 4K Crisp Output
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'FitBuddy_Sitemap_Architecture_HD.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+
+</body>
+</html>

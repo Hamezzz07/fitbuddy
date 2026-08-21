@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 3 - วิธีการดำเนินงาน (FitBuddy System)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Prompt:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-accent: #2563eb;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --border: #cbd5e1;
+      --table-header: #1e3a8a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
+      padding: 30px 15px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 60px 80px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    .action-bar {
+      position: sticky;
+      top: 15px;
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 25px;
+      background: rgba(255,255,255,0.9);
+      padding: 8px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .btn {
+      font-family: 'Prompt', sans-serif;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-outline { background: white; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    
+    h1.doc-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    h2.doc-subtitle {
+      font-family: 'Prompt', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      color: #475569;
+      margin-bottom: 35px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--primary);
+    }
+    h3 {
+      font-family: 'Prompt', sans-serif;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 28px 0 12px;
+    }
+    h4 {
+      font-family: 'Prompt', sans-serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 18px 0 8px;
+    }
+    p, li {
+      text-align: justify;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .indent {
+      text-indent: 40px;
+    }
+    .sub-indent {
+      padding-left: 20px;
+    }
+    .reason-box {
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      padding: 10px 16px;
+      margin: 6px 0 14px 16px;
+      border-radius: 0 6px 6px 0;
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 24px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: var(--table-header);
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      text-align: center;
+    }
+    tr:nth-child(even) { background-color: #f8fafc; }
+    .text-center { text-align: center; }
+    .font-mono { font-family: 'Fira Code', monospace; font-size: 13px; }
+    .badge-pk { background: #fef3c7; color: #b45309; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .badge-fk { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .badge-uq { background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    
+    @media print {
+      body { background: white; padding: 0; }
+      .container { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+      .action-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="contentToCopy">
+  <div class="action-bar">
+    <button class="btn btn-outline" onclick="copyDocument()">📋 คัดลอกทั้งหมดลง Word</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+  </div>
+
+  <h1 class="doc-title">บทที่ 3</h1>
+  <h2 class="doc-subtitle">วิธีการดำเนินงาน</h2>
+
+  <p class="indent">การจัดทำโครงงานเรื่อง <strong>ระบบเว็บแอปพลิเคชันจัดกิจกรรมและหาเพื่อนเล่นกีฬา (FitBuddy - Sport Matching Platform)</strong> ผู้จัดทำได้กำหนดวิธีการและขั้นตอนการดำเนินงาน โดยยึดหลักการพัฒนาระบบวงจรชีวิตการพัฒนาระบบ (System Development Life Cycle : SDLC) ซึ่งมีรายละเอียดและขั้นตอนการดำเนินงานดังต่อไปนี้</p>
+
+  <h3>3.1 ประชากรและกลุ่มตัวอย่าง</h3>
+  <p class="sub-indent">ในการประเมินประสิทธิภาพและความพึงพอใจของระบบ คณะผู้จัดทำได้กำหนดกลุ่มเป้าหมายดังนี้</p>
+  
+  <p class="sub-indent"><strong>3.1.1 ประชากร (Population)</strong> คือ</p>
+  <div class="sub-indent" style="margin-left: 20px;">
+    <p>1) นักเรียน นักศึกษา บุคลากร และประชาชนทั่วไปที่สนใจการออกกำลังกายและเล่นกีฬาประเภทต่างๆ (เช่น ฟุตบอล บาสเกตบอล แบดมินตัน วิ่ง วอลเลย์บอล)</p>
+    <p>2) ผู้จัดกิจกรรมกีฬา (Host) และหัวหน้ากลุ่ม/กัปตันทีมนัดหมายกีฬา</p>
+    <p>3) ผู้ดูแลระบบ (Administrator) ที่ทำหน้าที่ตรวจสอบความเรียบร้อยและดูแลความปลอดภัยของระบบ</p>
+  </div>
+
+  <p class="sub-indent"><strong>3.1.2 กลุ่มตัวอย่าง (Sample)</strong> คือ คัดเลือกแบบเจาะจง (Purposive Sampling) แบ่งเป็น</p>
+  <div class="sub-indent" style="margin-left: 20px;">
+    <p>1) ผู้เชี่ยวชาญด้านการพัฒนาระบบสารสนเทศ และผู้ดูแลระบบ/ผู้จัดกิจกรรม (Admin & Host) จำนวน 5 คน</p>
+    <p>2) กลุ่มผู้ใช้งานทั่วไป (นักเรียน นักศึกษา และผู้เล่นกีฬาที่สนใจเข้าร่วมกิจกรรม) จำนวน 25 คน รวมทั้งสิ้น 30 คน</p>
+  </div>
+
+  <h3>3.2 เครื่องมือที่ใช้ในการดำเนินงานโครงงาน</h3>
+  <p class="sub-indent">แบ่งออกเป็น 3 ส่วนหลัก ได้แก่ ฮาร์ดแวร์ ซอฟต์แวร์ และเครื่องมือประเมินผล</p>
+
+  <p class="sub-indent"><strong>3.2.1 เครื่องมือด้านฮาร์ดแวร์ (Hardware)</strong></p>
+  <div class="sub-indent" style="margin-left: 20px;">
+    <p>1) คอมพิวเตอร์โน๊ตบุ๊ค Lenovo (Model 20VD) จำนวน 1 เครื่อง สำหรับพัฒนาระบบและทดสอบเซิร์ฟเวอร์
+      <ul style="list-style-type: disc; margin-left: 28px; margin-top: 4px;">
+        <li>หน่วยประมวลผล (CPU): 11th Gen Intel Core i5-1135G7 @ 2.40 GHz (4 Core 8 Thread)</li>
+        <li>หน่วยความจำหลัก (RAM): DDR4 16 GB (Dual-Channel)</li>
+        <li>หน่วยจัดเก็บข้อมูล (SSD): M.2 NVMe PCIe SSD 1 TB (932 GB)</li>
+        <li>การ์ดแสดงผล (GPU): Intel Iris Xe Graphics</li>
+      </ul>
+    </p>
+    <p>2) สมาร์ทโฟนสำหรับการทดสอบระบบบนอุปกรณ์พกพา (Responsive Testing) และทดสอบแผนที่พิกัด GPS จำนวน 1 เครื่อง</p>
+    <p>3) เครื่องพิมพ์เอกสาร Canon Pixma G2010 Inkjet All-in-One Printer สำหรับพิมพ์เอกสารและรายงานโครงงาน</p>
+  </div>
+
+  <p class="sub-indent"><strong>3.2.2 เครื่องมือด้านซอฟต์แวร์และเทคโนโลยี (Software & Technology)</strong></p>
+  <div class="sub-indent">
+    <p><strong>1) Front-end Development</strong> ใช้ภาษา HTML5, CSS3 ร่วมกับภาษา JavaScript (Vanilla ES6+) ในการออกแบบส่วนติดต่อผู้ใช้งานสไตล์ Modern Dark Theme & Glassmorphism พร้อมใช้ Fetch API / AJAX สำหรับรับส่งข้อมูลและอัปเดตสถานะแบบ Asynchronous (เช่น ระบบแชทในห้องกิจกรรม, การกดเพิ่มเพื่อน, การแจ้งเตือนแบบเรียลไทม์) และใช้ Google Maps API / Embed สำหรับแสดงพิกัดสถานที่จัดกิจกรรม</p>
+    <div class="reason-box">
+      <strong>เหตุผลที่เลือกใช้:</strong> เนื่องจาก HTML5 และ CSS3 ให้ความยืดหยุ่นสูง สามารถปรับแต่ง UI ให้ทันสมัยสวยงามแบบ Responsive Web Design รองรับการใช้งานได้อย่างสมบูรณ์ทั้งบนคอมพิวเตอร์ แท็บเล็ต และสมาร์ตโฟนโดยไม่ต้องพึ่งพา Framework ขนาดใหญ่ ส่วน JavaScript และ AJAX ช่วยให้ผู้ใช้สามารถสนทนาในห้องแชทและรับการแจ้งเตือนได้ทันทีโดยไม่ต้องโหลดหน้าเว็บใหม่ทั้งหมด ทำให้ระบบมีความลื่นไหลและตอบสนองได้อย่างรวดเร็ว
+    </div>
+
+    <p><strong>2) Back-end & Server-side Processing</strong> ใช้ภาษา PHP (เวอร์ชัน 7.4+) สำหรับประมวลผลตรรกะทางธุรกิจ (Business Logic), จัดการเซสชัน (Session Management), สร้าง REST/AJAX Endpoints และรักษาความปลอดภัยของระบบ เช่น การเข้ารหัสรหัสผ่านด้วย Bcrypt (<code>password_hash</code>) และการใช้ Prepared Statements ผ่าน MySQLi เพื่อป้องกันภัยคุกคามทางไซเบอร์</p>
+    <div class="reason-box">
+      <strong>เหตุผลที่เลือกใช้:</strong> เนื่องจากภาษา PHP มีความเสถียร ประมวลผลฝั่งเซิร์ฟเวอร์ได้อย่างรวดเร็ว เข้ากันได้ดีกับเว็บเซิร์ฟเวอร์ Apache และฐานข้อมูล MySQL มีฟังก์ชันการจัดการความปลอดภัยและระบบ Session ในตัวที่รัดกุม ทำให้สามารถควบคุมสิทธิ์การเข้าถึงของผู้ใช้งานและผู้ดูแลระบบได้อย่างมีประสิทธิภาพ
+    </div>
+
+    <p><strong>3) Database Management</strong> ใช้ระบบจัดการฐานข้อมูล MySQL (ผ่าน MariaDB บนสภาพแวดล้อม XAMPP) โดยเลือกใช้ Storage Engine แบบ InnoDB และตั้งค่ารหัสชุดอักขระเป็น <code>utf8mb4_unicode_ci</code> เพื่อรองรับภาษาไทยและอิโมจิอย่างสมบูรณ์ และใช้ phpMyAdmin สำหรับการบริหารจัดการและตรวจสอบฐานข้อมูลระหว่างการพัฒนา</p>
+    <div class="reason-box">
+      <strong>เหตุผลที่เลือกใช้:</strong> เนื่องจาก MySQL เป็นระบบจัดการฐานข้อมูลเชิงสัมพันธ์ (RDBMS) ที่มีประสิทธิภาพสูง รองรับความสัมพันธ์แบบ Foreign Key Constraints พร้อมคำสั่ง <code>ON DELETE CASCADE</code> และระบบ Transaction ซึ่งช่วยรักษาความถูกต้องของข้อมูล (Data Integrity) ป้องกันข้อมูลตกค้างเมื่อมีการลบผู้ใช้หรือกิจกรรม และ phpMyAdmin ช่วยให้สามารถตรวจสอบโครงสร้างตารางและชุดข้อมูลจำลองได้อย่างสะดวก
+    </div>
+
+    <p><strong>4) Development Tools & Environment</strong> ใช้โปรแกรม Visual Studio Code / Antigravity IDE ในการเขียนและแก้ไขซอร์สโค้ด ใช้ชุดโปรแกรม XAMPP Control Panel ในการจำลองเว็บเซิร์ฟเวอร์ Apache และฐานข้อมูล MySQL ใช้ Cloudflare Tunnel (<code>cloudflared.exe</code>) สำหรับเปิดช่องทางเชื่อมต่อ HTTPS เพื่อทดสอบระบบบนอุปกรณ์สมาร์ตโฟนผ่านอินเทอร์เน็ตจริง และใช้โปรแกรม Draw.io ร่วมกับ dbdiagram.io ในการออกแบบแผนภาพ DFD และ ER Diagram</p>
+    <div class="reason-box">
+      <strong>เหตุผลที่เลือกใช้:</strong> เนื่องจาก Visual Studio Code มีส่วนขยายและเครื่องมือช่วยตรวจสอบความถูกต้องของโค้ดได้อย่างครบถ้วน ส่วน XAMPP ช่วยให้การจำลองสภาพแวดล้อมบนเครื่องพัฒนาทำได้อย่างสะดวกรวดเร็ว ขณะที่ Cloudflare Tunnel ช่วยให้สามารถทดสอบการทำงานบนสมาร์ตโฟนจริงผ่านเครือข่ายอินเทอร์เน็ตภายนอกได้โดยไม่ต้องเปิดพอร์ตเราเตอร์ ทำให้การทดสอบระบบมีความปลอดภัยและสมจริง
+    </div>
+  </div>
+
+  <p class="sub-indent"><strong>3.2.3 เครื่องมือที่ใช้ในการเก็บรวบรวมข้อมูล</strong></p>
+  <p class="sub-indent">แบบสอบถามประเมินประสิทธิภาพและความพึงพอใจของผู้ใช้งานระบบ (Questionnaire) แบบมาตราส่วนประมาณค่า (Rating Scale) 5 ระดับ ตามวิธีของลิเคิร์ท (Likert Scale) ครอบคลุม 4 ด้าน ได้แก่ ด้านความตรงตามความต้องการ (Functional Requirement), ด้านความสะดวกและง่ายต่อการใช้งาน (Usability), ด้านความสวยงามและการออกแบบส่วนติดต่อผู้ใช้ (UI/UX) และด้านความปลอดภัยและความถูกต้องของข้อมูล (Security & Integrity)</p>
+
+  <h3>3.3 ขั้นตอนการดำเนินการศึกษา (SDLC)</h3>
+  <p class="sub-indent">ผู้จัดทำได้แบ่งขั้นตอนการดำเนินงานตามวงจรชีวิตการพัฒนาระบบออกเป็น 5 ระยะ ดังนี้</p>
+
+  <p class="sub-indent"><strong>3.3.1 การศึกษาความต้องการของระบบ (Requirement Analysis)</strong></p>
+  <div class="sub-indent">
+    <p><strong>1) ศึกษาปัญหาของระบบหาเพื่อนเล่นกีฬา FitBuddy:</strong> ในปัจจุบันผู้ที่ต้องการออกกำลังกายหรือเล่นกีฬาประเภททีม (เช่น ฟุตบอล บาสเกตบอล แบดมินตัน วิ่ง) มักประสบปัญหาเรื่องจำนวนคนไม่ครบ ขาดเพื่อนร่วมเล่นในระดับฝีมือใกล้เคียงกัน ความยากลำบากในการประสานงานนัดหมาย วัน เวลา สถานที่ และค่าใช้จ่ายสนาม รวมถึงการสื่อสารที่กระจัดกระจายตามแอปพลิเคชันสนทนาทั่วไป ทำให้การจัดกิจกรรมกีฬาขาดประสิทธิภาพและเกิดการยกเลิกนัดหมายบ่อยครั้ง</p>
+    
+    <p><strong>2) รวบรวมความต้องการของระบบ FitBuddy จำแนกตามผู้ใช้งาน:</strong></p>
+    <ul>
+      <li><strong>สมาชิกผู้ใช้งานทั่วไป (Member):</strong> ต้องการค้นหากิจกรรมกีฬาตามประเภท วันที่ และพื้นที่ใกล้เคียง, ส่งคำขอเข้าร่วมกิจกรรม, ตรวจสอบสถานะการอนุมัติ, พูดคุยในห้องแชทของกิจกรรม, ส่งคำขอเป็นเพื่อน, พูดคุยผ่านแชทส่วนตัว (Direct Message), ปรับแต่งโปรไฟล์กีฬาและระดับความชำนาญ (Skill Level), และอัปโหลดแกลเลอรีรูปภาพส่วนตัว</li>
+      <li><strong>ผู้จัดกิจกรรม (Host):</strong> ต้องการสร้างกิจกรรมกีฬา กำหนดสถานที่ วัน เวลา พิกัดแผนที่ จำนวนผู้เล่นสูงสุด และรายละเอียดเงื่อนไข, ตรวจสอบรายชื่อผู้ขอเข้าร่วมเพื่ออนุมัติหรือปฏิเสธคำขอ, นำสมาชิกออกจากกิจกรรม (Kick Member) และปิดหรือลบกิจกรรมเมื่อเสร็จสิ้น</li>
+      <li><strong>ผู้ดูแลระบบ (Admin):</strong> ต้องการดูภาพรวมสถิติของระบบผ่าน Dashboard (จำนวนสมาชิก กิจกรรม การเข้าร่วม), ตรวจสอบ จัดการ ระงับ หรือลบบัญชีผู้ใช้ที่ทำผิดกฎระเบียบ และลบกิจกรรมที่ไม่เหมาะสมออกจากระบบ</li>
+    </ul>
+  </div>
+
+  <p class="sub-indent"><strong>3.3.2 การวิเคราะห์และออกแบบระบบ (System Analysis & Design)</strong></p>
+  <div class="sub-indent">
+    <p>1) <strong>การออกแบบแผนภาพกระแสข้อมูล (Data Flow Diagram: DFD):</strong> จัดทำ Context Diagram (Level 0) เพื่อกำหนดขอบเขตระบบ และ DFD Level 1 ครอบคลุม 6 กระบวนการหลัก ได้แก่ P1.0 จัดการผู้ใช้, P2.0 จัดการกิจกรรม, P3.0 ระบบแมตช์สมาชิก, P4.0 ระบบเพื่อน, P5.0 ระบบแชท และ P6.0 ระบบผู้ดูแลระบบ</p>
+    <p>2) <strong>การออกแบบฐานข้อมูล (Database Schema & Data Dictionary):</strong> ออกแบบฐานข้อมูลเชิงสัมพันธ์ <code>fitbuddy_db</code> จำนวน 7 ตารางหลัก ได้แก่ <code>users</code>, <code>matches</code>, <code>match_members</code>, <code>match_chats</code>, <code>friends</code>, <code>direct_messages</code> และ <code>user_photos</code> พร้อมกำหนด Foreign Key และเงื่อนไข <code>ON DELETE CASCADE</code></p>
+    <p>3) <strong>การออกแบบส่วนติดต่อผู้ใช้งาน (UI/UX Design):</strong> ออกแบบโครงสร้างหน้าจอแบบ Responsive Design สไตล์ Modern Dark Theme</p>
+  </div>
+
+  <p class="sub-indent"><strong>3.3.3 การพัฒนาระบบ (System Implementation)</strong></p>
+  <div class="sub-indent">
+    <p>ดำเนินการเขียนโปรแกรมตามโครงสร้างที่ออกแบบไว้ โดยพัฒนาส่วนติดต่อผู้ใช้งานด้วย HTML5, CSS3, JavaScript และพัฒนาส่วนประมวลผลฝั่งเซิร์ฟเวอร์ด้วยภาษา PHP เชื่อมต่อฐานข้อมูล MySQL บนสภาพแวดล้อม XAMPP พร้อมทดสอบการรับส่งข้อมูลผ่าน AJAX</p>
+  </div>
+
+  <p class="sub-indent"><strong>3.3.4 การทดสอบระบบ (System Testing)</strong></p>
+  <div class="sub-indent">
+    <p>ดำเนินการทดสอบความถูกต้องของการทำงานตามหน้าที่ของระบบ (Functional Testing) และความสมบูรณ์ของข้อมูล โดยกำหนดกรณีทดสอบ (Test Cases) ครอบคลุมทั้ง 5 โมดูลหลัก จำนวน 15 กรณีทดสอบ ดังแสดงในตารางต่อไปนี้:</p>
+    
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%;">Test ID</th>
+          <th style="width: 18%;">ฟังก์ชันที่ทดสอบ</th>
+          <th style="width: 24%;">ขั้นตอนการทดสอบ (Steps)</th>
+          <th style="width: 18%;">ข้อมูลนำเข้า (Data)</th>
+          <th>ผลลัพธ์ที่คาดหวัง (Expected Result)</th>
+          <th style="width: 12%;">ผลการทดสอบ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="text-center"><strong>TC-01</strong></td>
+          <td>สมัครสมาชิกใหม่<br>(<code>register.php</code>)</td>
+          <td>1. เข้าหน้าสมัครสมาชิก<br>2. กรอกข้อมูลครบถ้วน<br>3. กดปุ่ม "สมัครสมาชิก"</td>
+          <td><code>username: somchai</code><br><code>password: 123456</code><br><code>fullname: สมชาย</code></td>
+          <td>บันทึกข้อมูลลงตาราง <code>users</code> (รหัสผ่านเข้ารหัส Bcrypt) และนำทางไปหน้าเข้าสู่ระบบ</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-02</strong></td>
+          <td>ตรวจสอบชื่อซ้ำ<br>(<code>register.php</code>)</td>
+          <td>1. กรอก username ซ้ำที่มีในระบบ<br>2. กดปุ่มสมัครสมาชิก</td>
+          <td><code>username: somchai</code><br>(มีในระบบแล้ว)</td>
+          <td>ระบบแจ้งเตือน "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว" และไม่อนุญาตให้บันทึกซ้ำ</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-03</strong></td>
+          <td>เข้าสู่ระบบ<br>(<code>login.php</code>)</td>
+          <td>1. กรอก username และ password<br>2. กดปุ่ม "เข้าสู่ระบบ"</td>
+          <td><code>username: somchai</code><br><code>password: 123456</code></td>
+          <td>ตรวจสอบผ่าน สร้าง Session และนำทางไปยังหน้า <code>dashboard.php</code></td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-04</strong></td>
+          <td>ตั้งค่าเริ่มต้นโปรไฟล์<br>(<code>onboarding.php</code>)</td>
+          <td>1. ล็อกอินด้วยบัญชีใหม่<br>2. เลือกกีฬาและย่านที่สะดวก<br>3. กดบันทึกข้อมูล</td>
+          <td><code>กีฬา: ฟุตบอล</code><br><code>ระดับ: Beginner</code><br><code>ย่าน: พระนครศรีอยุธยา</code></td>
+          <td>อัปเดตข้อมูลลงตาราง <code>users</code> และปลดล็อกเข้าสู่หน้า Dashboard</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-05</strong></td>
+          <td>สร้างกิจกรรมกีฬา<br>(<code>create-match.php</code>)</td>
+          <td>1. ระบุกีฬา วันเวลา สถานที่<br>2. ปักหมุดพิกัด Google Maps<br>3. กดปุ่ม "สร้างกิจกรรม"</td>
+          <td><code>กีฬา: ฟุตบอล</code><br><code>สถานที่: สนามอยุธยา</code><br><code>max_players: 10</code></td>
+          <td>บันทึกลงตาราง <code>matches</code> (status='open') และเพิ่ม Host เป็น approved member คนแรก</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-06</strong></td>
+          <td>ค้นหาและกรองแมตช์<br>(<code>search-matches.php</code>)</td>
+          <td>1. เลือกประเภทกีฬาที่ต้องการ<br>2. กดค้นหา</td>
+          <td><code>Filter: ฟุตบอล</code></td>
+          <td>แสดงเฉพาะรายการแมตช์ฟุตบอล และแสดงหมุดพิกัดบนแผนที่ถูกต้อง</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-07</strong></td>
+          <td>ขอเข้าร่วมกิจกรรม<br>(<code>join-match.php</code>)</td>
+          <td>1. ดูรายละเอียดแมตช์<br>2. กดปุ่ม "ขอเข้าร่วม"</td>
+          <td><code>match_id: 1</code><br><code>user_id: 3</code></td>
+          <td>บันทึกลง <code>match_members</code> สถานะ <code>pending</code> และแจ้งเตือนไปยัง Host</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-08</strong></td>
+          <td>อนุมัติสมาชิก<br>(<code>approve-member.php</code>)</td>
+          <td>1. Host เข้าดูคำขอในแมตช์<br>2. กดปุ่ม "อนุมัติ"</td>
+          <td><code>member_id: 3</code><br><code>action: approve</code></td>
+          <td>เปลี่ยนสถานะเป็น <code>approved</code> และเพิ่ม <code>current_players</code> ในแมตช์ +1</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-09</strong></td>
+          <td>ตรวจสอบแมตช์เต็ม<br>(Full Capacity)</td>
+          <td>1. Host อนุมัติสมาชิกจนครบตาม <code>max_players</code></td>
+          <td><code>current_players = 10</code><br><code>max_players = 10</code></td>
+          <td>สถานะแมตช์เปลี่ยนเป็น <code>full</code> อัตโนมัติ และปิดรับคำขอเข้าร่วมเพิ่ม</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-10</strong></td>
+          <td>เตะสมาชิกออกจากแมตช์<br>(<code>kick-member.php</code>)</td>
+          <td>1. Host กดปุ่ม "เตะสมาชิก"</td>
+          <td><code>member_id: 3</code></td>
+          <td>ลบสมาชิกออกจากแมตช์ และลด <code>current_players</code> ลง -1</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-11</strong></td>
+          <td>แชทกลุ่มห้องกิจกรรม<br>(<code>match-detail.php</code>)</td>
+          <td>1. สมาชิกที่ approved พิมพ์ข้อความในห้องแมตช์<br>2. กดส่งข้อความ</td>
+          <td><code>text: "เจอกัน 17:00 ครับ"</code></td>
+          <td>บันทึกลงตาราง <code>match_chats</code> และแสดงผลในกล่องแชทแบบเรียลไทม์ (AJAX)</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-12</strong></td>
+          <td>ส่งคำขอเพื่อน<br>(<code>add-friend.php</code>)</td>
+          <td>1. เข้าหน้าโปรไฟล์ผู้อื่น<br>2. กดปุ่ม "เพิ่มเพื่อน"</td>
+          <td><code>friend_id: 4</code><br><code>action: add</code></td>
+          <td>บันทึกลงตาราง <code>friends</code> สถานะ <code>pending</code> และแจ้งเตือนผู้รับ</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-13</strong></td>
+          <td>แชทส่วนตัว 1-on-1<br>(<code>chat.php</code>)</td>
+          <td>1. เข้าหน้าแชท เลือกเพื่อน<br>2. พิมพ์ข้อความแล้วกดส่ง</td>
+          <td><code>receiver_id: 3</code><br><code>text: "สวัสดีครับ"</code></td>
+          <td>บันทึกลงตาราง <code>direct_messages</code> และส่งแจ้งเตือนข้อความใหม่ไปยังผู้รับ</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-14</strong></td>
+          <td>เข้าสู่ระบบผู้ดูแลระบบ<br>(<code>admin-login.php</code>)</td>
+          <td>1. กรอกบัญชีผู้ดูแลระบบ<br>2. กดเข้าสู่ระบบ</td>
+          <td><code>username: admin</code><br><code>password: password123</code></td>
+          <td>เข้าสู่หน้า <code>admin-dashboard.php</code> แสดงตัวเลขสถิติสมาชิกและแมตช์รวม</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+        <tr>
+          <td class="text-center"><strong>TC-15</strong></td>
+          <td>ลบกิจกรรมที่ไม่เหมาะสม<br>(<code>admin-matches.php</code>)</td>
+          <td>1. ผู้ดูแลระบบตรวจสอบแมตช์<br>2. กดปุ่ม "ลบกิจกรรม"</td>
+          <td><code>match_id: 2</code></td>
+          <td>ลบแมตช์ออกจากระบบ พร้อมลบสมาชิกและข้อความแชทที่เกี่ยวข้อง (Cascade)</td>
+          <td class="text-center" style="color: #16a34a; font-weight: 700;">ผ่าน (Pass)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="sub-indent"><strong>3.3.5 การประเมินผลและการจัดทำรายงาน (Evaluation & Documentation)</strong></p>
+  <div class="sub-indent">
+    <p>นำระบบไปให้กลุ่มตัวอย่างจำนวน 30 คน (ผู้เชี่ยวชาญ/Admin/Host 5 คน และผู้ใช้ทั่วไป 25 คน) ทำการทดลองใช้งานและตอบแบบประเมินความพึงพอใจ จากนั้นนำผลการประเมินมาวิเคราะห์ทางสถิติ (ค่าเฉลี่ย $\bar{X}$ และส่วนเบี่ยงเบนมาตรฐาน S.D.) และจัดทำเอกสารรายงานฉบับสมบูรณ์</p>
+  </div>
+
+  <hr style="margin: 35px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+  <h3>3.4 การออกแบบระบบ (System Design)</h3>
+  <p class="sub-indent">การออกแบบระบบ (System Design) สำหรับระบบ FitBuddy ได้นำหลักการออกแบบเชิงตรรกะและสถาปัตยกรรมซอฟต์แวร์มาตรฐานมาใช้ เพื่อให้ระบบมีความเสถียร ปลอดภัย และรองรับการขยายตัวในอนาคต ประกอบด้วยหัวข้อย่อยดังนี้:</p>
+
+  <h4>3.4.1 การออกแบบสถาปัตยกรรมระบบ (System Architecture)</h4>
+  <p class="sub-indent">ระบบถูกออกแบบตามสถาปัตยกรรมแบบ 3 ลำดับชั้น (3-Tier Client-Server Architecture) เพื่อแยกการทำงานของแต่ละส่วนออกจากกันอย่างเป็นระเบียบ:</p>
+  <ul class="sub-indent">
+    <li><strong>1) Presentation Tier (ชั้นการแสดงผล):</strong> ทำงานบนเว็บเบราว์เซอร์ฝั่งผู้ใช้ (Client) พัฒนาด้วย HTML5, CSS3 และ JavaScript (Vanilla ES6+) สไตล์ Modern Dark Glassmorphism รองรับการแสดงผลแบบ Responsive Web Design ทั้งบนคอมพิวเตอร์และสมาร์ตโฟน พร้อมใช้ Fetch API / AJAX ในการติดต่อสื่อสารแบบ Asynchronous เพื่อลดการโหลดหน้าเว็บใหม่</li>
+    <li><strong>2) Application / Logic Tier (ชั้นตรรกะการประมวลผล):</strong> ทำงานบนเว็บเซิร์ฟเวอร์ Apache จัดการประมวลผลตรรกะทางธุรกิจ (Business Logic), ตรวจสอบสิทธิ์และเซสชัน (Session Authentication), ควบคุมเงื่อนไขการสร้างแมตช์ การอนุมัติสมาชิก และการเข้ารหัสความปลอดภัยด้วย Bcrypt ผ่านภาษา PHP 7.4+</li>
+    <li><strong>3) Data Tier (ชั้นการจัดเก็บข้อมูล):</strong> จัดการและจัดเก็บข้อมูลด้วยระบบฐานข้อมูลเชิงสัมพันธ์ MySQL (MariaDB) บน XAMPP มีการกำหนด Foreign Key Constraints แบบ <code>ON DELETE CASCADE</code> เพื่อรักษาความถูกต้องของข้อมูล (Data Integrity)</li>
+  </ul>
+
+  <h4>3.4.2 การออกแบบบทบาทและ Use Case การใช้งานระบบ (Use Case Specifications)</h4>
+  <p class="sub-indent">การทำงานของระบบถูกจำแนกตามสิทธิ์ของผู้ใช้งานออกเป็น 3 กลุ่มหลัก (Actors):</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">กลุ่มผู้ใช้ (Actor)</th>
+        <th style="width: 38%;">Use Case หลักที่เกี่ยวข้อง</th>
+        <th>คำอธิบายสิทธิ์และหน้าที่</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. ผู้ใช้งานทั่วไป<br>(Member)</strong></td>
+        <td>
+          • สมัครสมาชิก / เข้าสู่ระบบ<br>
+          • ตั้งค่า Onboarding และแก้ไขโปรไฟล์<br>
+          • ค้นหาและดูรายละเอียดแมตช์กีฬา<br>
+          • ส่งคำขอเข้าร่วมแมตช์ (Join Match)<br>
+          • สนทนาในห้องแชทแมตช์และแชทส่วนตัว<br>
+          • ส่งคำขอเป็นเพื่อนและจัดการเพื่อน
+        </td>
+        <td>ผู้ใช้งานที่ต้องการหากลุ่มเล่นกีฬา สามารถค้นหาและขอเข้าร่วมกิจกรรม รวมถึงพูดคุยสร้างเครือข่ายเพื่อน</td>
+      </tr>
+      <tr>
+        <td><strong>2. ผู้จัดกิจกรรม<br>(Host)</strong></td>
+        <td>
+          • ได้รับสิทธิ์ทุกอย่างของ Member<br>
+          • สร้างกิจกรรมกีฬาใหม่ (Create Match)<br>
+          • อนุมัติ / ปฏิเสธคำขอเข้าร่วม (Approve/Reject)<br>
+          • เตะสมาชิกออกจากกลุ่ม (Kick Member)<br>
+          • ปิดกิจกรรม (Complete) หรือลบแมตช์
+        </td>
+        <td>ผู้สร้างกิจกรรมกีฬา มีสิทธิ์เต็มในการบริหารจัดการสมาชิกในแมตช์ที่ตนเองสร้างขึ้น</td>
+      </tr>
+      <tr>
+        <td><strong>3. ผู้ดูแลระบบ<br>(Administrator)</strong></td>
+        <td>
+          • เข้าสู่ระบบ Admin (admin-login.php)<br>
+          • ตรวจสอบแดชบอร์ดสถิติรวมของระบบ<br>
+          • จัดการข้อมูลสมาชิก / แบน / ลบบัญชี<br>
+          • ตรวจสอบและลบกิจกรรมที่ไม่เหมาะสม
+        </td>
+        <td>ผู้ดูแลความเรียบร้อยและความปลอดภัยของแพลตฟอร์มทั้งหมด</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>3.4.3 การออกแบบผังการทำงานของระบบ (System Workflows & Activity Flows)</h4>
+  <ol class="sub-indent" style="margin-left: 28px;">
+    <li><strong>Workflow การสมัครและเข้าสู่ระบบ:</strong> กรอกฟอร์ม $\rightarrow$ ตรวจสอบ Username ซ้ำ $\rightarrow$ เข้ารหัสผ่าน Bcrypt $\rightarrow$ บันทึกลง <code>users</code> $\rightarrow$ ล็อกอิน $\rightarrow$ หากยังไม่เคยทำ Onboarding ให้บังคับเลือกกีฬาและย่านที่สะดวก $\rightarrow$ เข้าสู่หน้า <code>dashboard.php</code></li>
+    <li><strong>Workflow การสร้างและดำเนินกิจกรรมกีฬา:</strong> Host สร้างแมตช์พร้อมพิกัด Google Maps $\rightarrow$ บันทึกลง <code>matches</code> (status='open') และเพิ่ม Host เป็น approved member $\rightarrow$ สมาชิกค้นหาและกดขอเข้าร่วม $\rightarrow$ บันทึกใน <code>match_members</code> (status='pending') $\rightarrow$ Host กด Approve $\rightarrow$ อัปเดต status='approved' และ current_players++ (หากคนครบปรับ status='full') $\rightarrow$ สมาชิกเข้าสู่ห้องแชทแมตช์ได้ $\rightarrow$ เล่นเสร็จสิ้น Host สั่ง Complete Match</li>
+    <li><strong>Workflow ระบบแชทและการแจ้งเตือน:</strong> ผู้ใช้ส่งข้อความ $\rightarrow$ ตรวจสอบสิทธิ์ $\rightarrow$ บันทึกลง <code>direct_messages</code> หรือ <code>match_chats</code> $\rightarrow$ ฝั่งผู้รับดึงข้อมูลด้วย AJAX Polling แบบเรียลไทม์ และอัปเดตแจ้งเตือน</li>
+  </ol>
+
+  <h4>3.4.4 การออกแบบแผนผังโครงสร้างเว็บไซต์ (Sitemap)</h4>
+  <p class="sub-indent">การออกแบบแผนผังโครงสร้างเว็บไซต์ของระบบ FitBuddy แสดงการเชื่อมโยงของหน้าจอและสิทธิ์การเข้าถึงไฟล์ระบบ แบ่งออกเป็นส่วนการยืนยันตัวตน (Authentication), ส่วนของผู้ใช้งานทั่วไป (User / Host) และส่วนของผู้ดูแลระบบ (Admin) โดยผู้ใช้งานสามารถเข้าถึงหน้าเมนูหลักได้หลังจากผ่านการเข้าสู่ระบบ และหากเป็นสมาชิกใหม่จะถูกนำทางไปยังหน้า Onboarding เพื่อตั้งค่าความสนใจก่อนใช้งาน ดังแสดงใน <em>ภาพที่ 3.3 แผนผังโครงสร้างเว็บไซต์ (Sitemap) ของระบบ FitBuddy</em></p>
+
+  <hr style="margin: 35px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+  <h3>3.5 แผนภาพกระแสข้อมูล (Data Flow Diagram: DFD)</h3>
+  <p class="sub-indent">การวิเคราะห์และออกแบบกระแสข้อมูลของระบบ FitBuddy ประกอบด้วย Context Diagram และ DFD Level 1 ซึ่งมีรายละเอียดกระบวนการและไฟล์ที่เกี่ยวข้องดังตารางต่อไปนี้:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 12%;">Process</th>
+        <th style="width: 25%;">ชื่อกระบวนการ</th>
+        <th>การประมวลผลและกระแสข้อมูล (Data Flow)</th>
+        <th style="width: 25%;">ไฟล์ PHP ที่เกี่ยวข้อง</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="text-center"><strong>1.0</strong></td>
+        <td><strong>จัดการผู้ใช้<br>(User Management)</strong></td>
+        <td>รับข้อมูลสมัคร/ล็อกอิน $\rightarrow$ ตรวจสอบและบันทึกลง <code>D1: users</code> $\rightarrow$ สร้าง Session และส่งข้อมูลโปรไฟล์</td>
+        <td><span class="font-mono">register.php, login.php, profile.php, onboarding.php</span></td>
+      </tr>
+      <tr>
+        <td class="text-center"><strong>2.0</strong></td>
+        <td><strong>จัดการกิจกรรม<br>(Match Management)</strong></td>
+        <td>รับข้อมูลกิจกรรมจาก Host $\rightarrow$ บันทึกลง <code>D2: matches</code> $\rightarrow$ ค้นหาและส่งรายการกิจกรรมให้ผู้ใช้</td>
+        <td><span class="font-mono">create-match.php, search-matches.php, match-detail.php, delete-match.php</span></td>
+      </tr>
+      <tr>
+        <td class="text-center"><strong>3.0</strong></td>
+        <td><strong>ระบบแมตช์สมาชิก<br>(Member Matching)</strong></td>
+        <td>รับคำขอเข้าร่วม $\rightarrow$ บันทึกลง <code>D3: match_members</code> $\rightarrow$ Host ส่งคำสั่ง Approve/Kick $\rightarrow$ อัปเดตจำนวนผู้เล่นใน <code>D2</code></td>
+        <td><span class="font-mono">join-match.php, approve-member.php, kick-member.php, leave-match.php</span></td>
+      </tr>
+      <tr>
+        <td class="text-center"><strong>4.0</strong></td>
+        <td><strong>ระบบเพื่อน<br>(Friend System)</strong></td>
+        <td>รับคำขอเพิ่มเพื่อน $\rightarrow$ บันทึกลง <code>D4: friends</code> $\rightarrow$ ปรับสถานะเป็น Accepted/Rejected $\rightarrow$ ส่งคืนรายชื่อเพื่อน</td>
+        <td><span class="font-mono">add-friend.php, add-friend-ajax.php, friends.php, view-profile.php</span></td>
+      </tr>
+      <tr>
+        <td class="text-center"><strong>5.0</strong></td>
+        <td><strong>ระบบแชท<br>(Chat System)</strong></td>
+        <td>รับข้อความสนทนา $\rightarrow$ บันทึกลง <code>D5: direct_messages</code> หรือ <code>match_chats</code> $\rightarrow$ ส่งข้อมูลอัปเดตแบบ AJAX</td>
+        <td><span class="font-mono">chat.php, send-direct-message.php, get-chat-ajax.php, get-match-chat-ajax.php</span></td>
+      </tr>
+      <tr>
+        <td class="text-center"><strong>6.0</strong></td>
+        <td><strong>ระบบบริหารจัดการ<br>(Admin System)</strong></td>
+        <td>ดึงสถิติจากทุกตาราง $\rightarrow$ แสดงผล Dashboard $\rightarrow$ รับคำสั่งระงับ/ลบผู้ใช้หรือลบกิจกรรมที่ไม่เหมาะสม</td>
+        <td><span class="font-mono">admin-dashboard.php, admin-users.php, admin-matches.php, admin-login.php</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.6 การออกแบบฐานข้อมูลและพจนานุกรมข้อมูล (Data Dictionary)</h3>
+  <p class="sub-indent">ฐานข้อมูล <code>fitbuddy_db</code> จัดเก็บข้อมูลทั้งหมด 7 ตารางหลัก โดยมีความสัมพันธ์แบบ Foreign Key (ON DELETE CASCADE) ดังนี้:</p>
+
+  <h4>1. ตาราง users (ข้อมูลสมาชิกและโปรไฟล์)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสสมาชิกประจำตัว</td></tr>
+      <tr><td class="text-center">2</td><td><strong>username</strong></td><td class="font-mono">VARCHAR(60)</td><td class="text-center"><span class="badge-uq">UQ</span></td><td class="text-center">NO</td><td>-</td><td>ชื่อผู้ใช้งานสำหรับเข้าสู่ระบบ</td></tr>
+      <tr><td class="text-center">3</td><td><strong>password</strong></td><td class="font-mono">VARCHAR(255)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>รหัสผ่านที่เข้ารหัสด้วย Bcrypt</td></tr>
+      <tr><td class="text-center">4</td><td><strong>fullname</strong></td><td class="font-mono">VARCHAR(120)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>ชื่อ-นามสกุลจริง</td></tr>
+      <tr><td class="text-center">5</td><td><strong>email</strong></td><td class="font-mono">VARCHAR(120)</td><td class="text-center"><span class="badge-uq">UQ</span></td><td class="text-center">YES</td><td>NULL</td><td>อีเมลสำหรับติดต่อ</td></tr>
+      <tr><td class="text-center">6</td><td><strong>phone</strong></td><td class="font-mono">VARCHAR(20)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>เบอร์โทรศัพท์</td></tr>
+      <tr><td class="text-center">7</td><td><strong>role</strong></td><td class="font-mono">ENUM('user','admin')</td><td class="text-center">-</td><td class="text-center">YES</td><td>'user'</td><td>สิทธิ์การใช้งาน (user/admin)</td></tr>
+      <tr><td class="text-center">8</td><td><strong>profile_img</strong></td><td class="font-mono">VARCHAR(255)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>ที่อยู่ไฟล์รูปโปรไฟล์</td></tr>
+      <tr><td class="text-center">9</td><td><strong>favorite_sport</strong></td><td class="font-mono">VARCHAR(60)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>ประเภทกีฬาที่ชื่นชอบ</td></tr>
+      <tr><td class="text-center">10</td><td><strong>skill_level</strong></td><td class="font-mono">ENUM('Beginner',...)</td><td class="text-center">-</td><td class="text-center">YES</td><td>'Beginner'</td><td>ระดับทักษะ/ความชำนาญ</td></tr>
+      <tr><td class="text-center">11</td><td><strong>location</strong></td><td class="font-mono">VARCHAR(120)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>ย่าน/จังหวัดที่สะดวกเล่นกีฬา</td></tr>
+      <tr><td class="text-center">12</td><td><strong>bio</strong></td><td class="font-mono">TEXT</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>ข้อความแนะนำตัวสั้นๆ</td></tr>
+      <tr><td class="text-center">13</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่สมัครสมาชิก</td></tr>
+    </tbody>
+  </table>
+
+  <h4>2. ตาราง matches (กิจกรรมและแมตช์กีฬา)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสกิจกรรม</td></tr>
+      <tr><td class="text-center">2</td><td><strong>user_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัส Host ผู้สร้างกิจกรรม (users.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>sport_type</strong></td><td class="font-mono">VARCHAR(60)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>ประเภทกีฬา</td></tr>
+      <tr><td class="text-center">4</td><td><strong>title</strong></td><td class="font-mono">VARCHAR(200)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>ชื่อหัวข้อกิจกรรม</td></tr>
+      <tr><td class="text-center">5</td><td><strong>location</strong></td><td class="font-mono">VARCHAR(200)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>สถานที่จัดกิจกรรม</td></tr>
+      <tr><td class="text-center">6</td><td><strong>latitude</strong></td><td class="font-mono">DECIMAL(10,7)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>พิกัดละติจูด</td></tr>
+      <tr><td class="text-center">7</td><td><strong>longitude</strong></td><td class="font-mono">DECIMAL(10,7)</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>พิกัดลองจิจูด</td></tr>
+      <tr><td class="text-center">8</td><td><strong>match_date</strong></td><td class="font-mono">DATE</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>วันที่จัดกิจกรรม</td></tr>
+      <tr><td class="text-center">9</td><td><strong>match_time</strong></td><td class="font-mono">TIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>เวลาเริ่มกิจกรรม</td></tr>
+      <tr><td class="text-center">10</td><td><strong>max_players</strong></td><td class="font-mono">TINYINT</td><td class="text-center">-</td><td class="text-center">NO</td><td>10</td><td>จำนวนผู้เล่นสูงสุด</td></tr>
+      <tr><td class="text-center">11</td><td><strong>current_players</strong></td><td class="font-mono">TINYINT</td><td class="text-center">-</td><td class="text-center">NO</td><td>1</td><td>จำนวนผู้เล่นที่อนุมัติแล้ว</td></tr>
+      <tr><td class="text-center">12</td><td><strong>details</strong></td><td class="font-mono">TEXT</td><td class="text-center">-</td><td class="text-center">YES</td><td>NULL</td><td>รายละเอียดและกติกา</td></tr>
+      <tr><td class="text-center">13</td><td><strong>status</strong></td><td class="font-mono">ENUM('open','full',...)</td><td class="text-center">-</td><td class="text-center">NO</td><td>'open'</td><td>สถานะแมตช์ (open, full, completed)</td></tr>
+      <tr><td class="text-center">14</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่สร้างกิจกรรม</td></tr>
+    </tbody>
+  </table>
+
+  <h4>3. ตาราง match_members (สมาชิกในกิจกรรม)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสรายการ</td></tr>
+      <tr><td class="text-center">2</td><td><strong>match_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสกิจกรรม (matches.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>user_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสสมาชิก (users.id)</td></tr>
+      <tr><td class="text-center">4</td><td><strong>status</strong></td><td class="font-mono">ENUM('pending',...)</td><td class="text-center">-</td><td class="text-center">NO</td><td>'pending'</td><td>สถานะคำขอ (pending, approved)</td></tr>
+      <tr><td class="text-center">5</td><td><strong>is_read</strong></td><td class="font-mono">TINYINT(1)</td><td class="text-center">-</td><td class="text-center">NO</td><td>0</td><td>สถานะแจ้งเตือน Host</td></tr>
+      <tr><td class="text-center">6</td><td><strong>joined_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่ส่งคำขอ</td></tr>
+    </tbody>
+  </table>
+
+  <h4>4. ตาราง match_chats (แชทในห้องกิจกรรม)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสข้อความ</td></tr>
+      <tr><td class="text-center">2</td><td><strong>match_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสกิจกรรม (matches.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>user_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสผู้ส่งข้อความ (users.id)</td></tr>
+      <tr><td class="text-center">4</td><td><strong>message</strong></td><td class="font-mono">TEXT</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>เนื้อหาข้อความสนทนา</td></tr>
+      <tr><td class="text-center">5</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่ส่งข้อความ</td></tr>
+    </tbody>
+  </table>
+
+  <h4>5. ตาราง friends (ระบบเพื่อน)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสรายการเพื่อน</td></tr>
+      <tr><td class="text-center">2</td><td><strong>user_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสผู้ส่งคำขอเป็นเพื่อน (users.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>friend_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสผู้รับคำขอเป็นเพื่อน (users.id)</td></tr>
+      <tr><td class="text-center">4</td><td><strong>status</strong></td><td class="font-mono">ENUM('pending',...)</td><td class="text-center">-</td><td class="text-center">NO</td><td>'pending'</td><td>สถานะ (pending, accepted)</td></tr>
+      <tr><td class="text-center">5</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่ส่งคำขอ</td></tr>
+    </tbody>
+  </table>
+
+  <h4>6. ตาราง direct_messages (แชทส่วนตัว 1-on-1)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสข้อความ</td></tr>
+      <tr><td class="text-center">2</td><td><strong>sender_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสผู้ส่งข้อความ (users.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>receiver_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสผู้รับข้อความ (users.id)</td></tr>
+      <tr><td class="text-center">4</td><td><strong>message</strong></td><td class="font-mono">TEXT</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>เนื้อหาข้อความ</td></tr>
+      <tr><td class="text-center">5</td><td><strong>is_read</strong></td><td class="font-mono">TINYINT(1)</td><td class="text-center">-</td><td class="text-center">NO</td><td>0</td><td>สถานะการอ่าน (0=ยังไม่อ่าน, 1=อ่านแล้ว)</td></tr>
+      <tr><td class="text-center">6</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่ส่งข้อความ</td></tr>
+    </tbody>
+  </table>
+
+  <h4>7. ตาราง user_photos (แกลเลอรีรูปโปรไฟล์)</h4>
+  <table>
+    <thead><tr><th>ลำดับ</th><th>ชื่อฟิลด์</th><th>ชนิดข้อมูล</th><th>คีย์</th><th>Null</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+    <tbody>
+      <tr><td class="text-center">1</td><td><strong>id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-pk">PK</span></td><td class="text-center">NO</td><td>AUTO_INCREMENT</td><td>รหัสรูปภาพ</td></tr>
+      <tr><td class="text-center">2</td><td><strong>user_id</strong></td><td class="font-mono">INT</td><td class="text-center"><span class="badge-fk">FK</span></td><td class="text-center">NO</td><td>-</td><td>รหัสเจ้าของรูปภาพ (users.id)</td></tr>
+      <tr><td class="text-center">3</td><td><strong>photo_path</strong></td><td class="font-mono">VARCHAR(255)</td><td class="text-center">-</td><td class="text-center">NO</td><td>-</td><td>ที่อยู่ไฟล์รูปภาพ</td></tr>
+      <tr><td class="text-center">4</td><td><strong>created_at</strong></td><td class="font-mono">DATETIME</td><td class="text-center">-</td><td class="text-center">NO</td><td>CURRENT_TIMESTAMP</td><td>วันเวลาที่อัปโหลดรูป</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<script>
+function copyDocument() {
+  const content = document.getElementById('contentToCopy');
+  const range = document.createRange();
+  range.selectNode(content);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+  try {
+    document.execCommand('copy');
+    alert('✅ คัดลอกเอกสารบทที่ 3 (FitBuddy ฉบับสมบูรณ์) เรียบร้อยแล้ว! สามารถเปิด Microsoft Word แล้วกดวาง (Ctrl + V) ได้ทันทีครับ');
+  } catch (err) {
+    alert('กรุณาเลือกข้อความแล้วกด Ctrl + C เพื่อคัดลอกครับ');
+  }
+  window.getSelection().removeAllRanges();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DFD Level 2 - FitBuddy System (Direct Canvas PNG)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 25px 15px;
+    }
+    .action-bar {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      font-family: inherit;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white;
+      box-shadow: 0 4px 18px rgba(3, 105, 161, 0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(3, 105, 161, 0.6); }
+    .btn-outline {
+      background: white;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    #canvasCard {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="action-bar">
+    <button class="btn btn-outline" onclick="window.history.back()">⬅️ กลับ</button>
+    <button class="btn btn-primary" onclick="downloadRealPNG2()">📸 บันทึกรูปภาพ DFD Level 2 (PNG)</button>
+    <span id="statusMsg" style="font-weight: 600; color: #16a34a; font-size: 14px; display: none;">✅ บันทึกรูปภาพ PNG เรียบร้อยแล้ว!</span>
+  </div>
+
+  <div id="canvasCard">
+    <canvas id="dfd2Canvas" width="2200" height="1500"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('dfd2Canvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawDiagramLevel2() {
+      // 1. Fill Solid White Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.scale(2, 2); // 2x High Resolution
+
+      // Helper: Arrow Head
+      function drawArrow(fromX, fromY, toX, toY, text, offsetX = 0, offsetY = -10, align = 'center') {
+        const headlen = 10;
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.lineTo(toX, toY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (text) {
+          ctx.font = 'bold 12px "Segoe UI", Tahoma, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = align;
+          ctx.fillText(text, (fromX + toX) / 2 + offsetX, (fromY + toY) / 2 + offsetY);
+        }
+      }
+
+      // Helper: Entity Box with 3D Shadow
+      function drawEntity(x, y, w, h, title, sub) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 5, y + 5, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x + w / 2, y + h / 2 - 2);
+
+        if (sub) {
+          ctx.font = '12px "Segoe UI", Tahoma, sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(sub, x + w / 2, y + h / 2 + 18);
+        }
+      }
+
+      // Helper: Process Box (Rounded with header line)
+      function drawProcess(x, y, w, h, num, title, sub) {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        const r = 16;
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Header line
+        ctx.beginPath();
+        ctx.moveTo(x, y + 28);
+        ctx.lineTo(x + w, y + 28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 16px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(num, x + w / 2, y + 20);
+
+        ctx.font = 'bold 14px "Segoe UI", Tahoma, sans-serif';
+        ctx.fillText(title, x + w / 2, y + 52);
+
+        if (sub) {
+          ctx.font = 'bold 13px "Segoe UI", Tahoma, sans-serif';
+          ctx.fillText(sub, x + w / 2, y + 72);
+        }
+      }
+
+      // Helper: Data Store Box
+      function drawDataStore(x, y, w, h, code, title) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x + w, y + h);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + h);
+        ctx.moveTo(x + 55, y);
+        ctx.lineTo(x + 55, y + h);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(code, x + 27, y + h / 2 + 5);
+
+        ctx.font = 'bold 13.5px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(title, x + 70, y + h / 2 + 5);
+      }
+
+      // -------------------------------------------------------------
+      // 1. CONNECTING FLOW ARROWS
+      // -------------------------------------------------------------
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2;
+
+      // User -> Process 3.1
+      drawArrow(220, 155, 388, 155, 'เลือกแมตช์ / ส่งคำขอเข้าร่วม', 0, -10);
+
+      // Process 3.1 <-> D3 (match_members)
+      drawArrow(630, 145, 738, 145, 'บันทึกคำขอ (status=PENDING)', 0, -10);
+
+      // Process 3.1 -> Process 3.3 (บันทึกส่งต่อ)
+      ctx.beginPath();
+      ctx.moveTo(510, 195);
+      ctx.lineTo(510, 310);
+      ctx.lineTo(600, 310);
+      ctx.stroke();
+      drawArrow(590, 310, 598, 310, '');
+      ctx.font = 'bold 12px "Segoe UI", Tahoma, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText('ส่งข้อมูลคำขอเข้าร่วม', 510, 275);
+
+      // Process 3.3 -> D2 (matches)
+      drawArrow(710, 270, 710, 185, '');
+      ctx.fillText('ดึงจำนวนรับสูงสุด / ตรวจสอบความจุ', 710, 230);
+
+      // Host -> Process 3.2
+      drawArrow(220, 590, 388, 590, 'กดยืนยันอนุมัติ / ปฏิเสธ', 0, -10);
+
+      // Process 3.2 -> D3 (match_members)
+      drawArrow(630, 590, 738, 590, 'อัปเดตสถานะ (APPROVED / REJECTED)', 0, -10);
+
+      // Process 3.2 -> Process 3.3 (ส่งข้อมูลอนุมัติ)
+      ctx.beginPath();
+      ctx.moveTo(440, 550);
+      ctx.lineTo(440, 420);
+      ctx.lineTo(598, 420);
+      ctx.stroke();
+      drawArrow(590, 420, 598, 420, '');
+      ctx.fillText('ส่งข้อมูลสมาชิกที่อนุมัติสำเร็จ', 475, 485);
+
+      // -------------------------------------------------------------
+      // 2. ENTITIES & PROCESSES (TOP LAYER)
+      // -------------------------------------------------------------
+      // Entities
+      drawEntity(70, 110, 150, 90, 'User', '(ผู้ใช้งาน / สมาชิก)');
+      drawEntity(70, 545, 150, 90, 'Host', '(ผู้จัดกิจกรรม / Admin)');
+
+      // Processes (3.1, 3.2, 3.3)
+      drawProcess(390, 110, 240, 85, '3.1', 'สร้างคำขอเข้าร่วมแมตช์', 'และบันทึกผู้ขอเข้ากลุ่ม');
+      drawProcess(390, 545, 240, 85, '3.2', 'ตรวจสอบและ', 'อนุมัติ / ปฏิเสธคำขอ');
+      drawProcess(600, 270, 220, 175, '3.3', 'คำนวณและ UPDATE', 'ข้อมูลกิจกรรมกีฬา (matches)');
+
+      // Data Stores (D2, D3)
+      drawDataStore(740, 125, 260, 55, 'D2', 'ฐานข้อมูลกิจกรรมกีฬา (matches)');
+      drawDataStore(740, 560, 260, 55, 'D3', 'ฐานข้อมูลสมาชิก (members)');
+
+      ctx.restore();
+    }
+
+    window.onload = drawDiagramLevel2;
+
+    function downloadRealPNG2() {
+      const link = document.createElement('a');
+      link.download = 'FitBuddy_DFD_Level2_Master.png';
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      const status = document.getElementById('statusMsg');
+      status.style.display = 'inline';
+      setTimeout(() => { status.style.display = 'none'; }, 4000);
+    }
+  </script>
+
+</body>
+</html>

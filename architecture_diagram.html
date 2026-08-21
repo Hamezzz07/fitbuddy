@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สถาปัตยกรรมการติดตั้งระบบ FitBuddy (Deployment & Infrastructure Architecture)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Prompt:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #060913;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 15px;
+    }
+    .action-bar {
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      font-family: 'Prompt', sans-serif;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5); }
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn-outline:hover { background: rgba(51, 65, 85, 0.9); }
+
+    /* Canvas Card */
+    #architectureCard {
+      width: 1080px;
+      background: #0d1322;
+      border: 1px solid rgba(99, 130, 240, 0.25);
+      border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Titles */
+    .title-box {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .main-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .sub-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* Architecture Grid */
+    .arch-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* 1. Left: Users Box */
+    .user-box {
+      width: 175px;
+      background: rgba(18, 26, 47, 0.9);
+      border: 1px solid rgba(99, 130, 240, 0.3);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .user-box h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .user-icon-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .user-roles {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Arrow Connector */
+    .flow-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 95px;
+      text-align: center;
+    }
+    .flow-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      border-radius: 4px;
+    }
+    .cloud-icon {
+      font-size: 30px;
+      color: #94a3b8;
+    }
+    .flow-desc {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .arrow-line {
+      width: 100%;
+      height: 2px;
+      background: #38bdf8;
+      position: relative;
+    }
+    .arrow-line::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid #38bdf8;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    /* 2. Middle: Application Server (Big Box) */
+    .server-box {
+      width: 320px;
+      background: #0f172a;
+      border: 2px solid #2563eb;
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 0 35px rgba(37, 99, 235, 0.25);
+    }
+    .server-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .server-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #60a5fa;
+    }
+    .server-badge span { font-size: 16px; }
+
+    .card-inner {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-inner h5 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-inner ul {
+      list-style-type: none;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .card-inner ul li {
+      position: relative;
+      padding-left: 12px;
+      margin-bottom: 3px;
+    }
+    .card-inner ul li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #38bdf8;
+    }
+
+    .tech-pill-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tech-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Double-sided connection arrows */
+    .connector-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      height: 280px;
+      width: 70px;
+      text-align: center;
+    }
+    .flow-tag {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .bi-arrow {
+      width: 100%;
+      height: 2px;
+      background: #64748b;
+      position: relative;
+    }
+    .bi-arrow::before {
+      content: '';
+      position: absolute;
+      left: -2px;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-right: 6px solid #64748b;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+    .bi-arrow::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid #64748b;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+
+    /* 3. Right: Database & Security Components */
+    .right-col {
+      width: 275px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Auth Card */
+    .service-card-purple {
+      background: #1a102f;
+      border: 1.5px solid #a855f7;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);
+    }
+    .service-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f3e8ff;
+      margin-bottom: 8px;
+    }
+    .service-desc {
+      font-size: 11.5px;
+      color: #d8b4fe;
+      line-height: 1.6;
+    }
+
+    /* Database Card */
+    .service-card-green {
+      background: #08231a;
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+    }
+    .service-card-green .service-header { color: #d1fae5; }
+    .service-card-green .service-desc { color: #a7f3d0; }
+
+    /* Storage Card */
+    .service-card-amber {
+      background: #271a06;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+    }
+    .service-card-amber .service-header { color: #fef3c7; }
+    .service-card-amber .service-desc { color: #fde68a; }
+
+    /* Bottom Note Banner */
+    .bottom-note {
+      margin-top: 32px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="action-bar">
+    <button class="btn btn-outline" onclick="window.history.back()">⬅️ กลับ</button>
+    <button class="btn btn-primary" onclick="downloadImage()">📸 บันทึกรูปภาพคมชัดระดับ HD (PNG)</button>
+  </div>
+
+  <!-- THE ARCHITECTURE CARD CANVAS -->
+  <div id="architectureCard">
+    <div class="title-box">
+      <h2 class="main-title">สถาปัตยกรรมการติดตั้งระบบ FitBuddy</h2>
+      <p class="sub-title">Deployment / Infrastructure & System Architecture</p>
+    </div>
+
+    <div class="arch-container">
+      <!-- 1. LEFT: USERS -->
+      <div class="user-box">
+        <h4>กลุ่มผู้ใช้งาน</h4>
+        <div class="user-icon-wrap">
+          👥
+        </div>
+        <div class="user-roles">
+          <strong>สมาชิกทั่วไป (Member)</strong><br>
+          <strong>ผู้จัดกิจกรรม (Host)</strong><br>
+          <span style="color: #c084fc;">ผู้ดูแลระบบ (Admin)</span>
+        </div>
+      </div>
+
+      <!-- Flow: Users -> Server -->
+      <div class="flow-connector">
+        <span class="flow-label">HTTP / HTTPS</span>
+        <div class="cloud-icon">☁️</div>
+        <span class="flow-desc">อินเทอร์เน็ต / เครือข่าย</span>
+        <div class="arrow-line"></div>
+      </div>
+
+      <!-- 2. MIDDLE: APPLICATION SERVER (APACHE + PHP) -->
+      <div class="server-box">
+        <div class="server-header">
+          <div class="server-badge">
+            <span>⚡</span> Apache Web Server (XAMPP)
+          </div>
+          <span style="font-family: 'Fira Code'; font-size: 11px; color: #93c5fd;">Port 80/443</span>
+        </div>
+
+        <!-- Inner Box: Frontend -->
+        <div class="card-inner">
+          <h5>💻 Presentation Layer (Frontend)</h5>
+          <ul>
+            <li>HTML5 + Custom CSS3 (Dark Glassmorphism)</li>
+            <li>JavaScript (ES6+ Vanilla / Fetch API / AJAX)</li>
+            <li>Google Maps API / Embed (ปักหมุดพิกัดแมตช์)</li>
+          </ul>
+        </div>
+
+        <!-- Inner Box: Backend -->
+        <div class="card-inner" style="margin-bottom: 0;">
+          <h5>⚙️ Application Layer (Backend Logic)</h5>
+          <ul>
+            <li>PHP 7.4+ (Business Logic & REST/AJAX Endpoints)</li>
+            <li>Bcrypt Hashing (<code>password_hash</code>)</li>
+            <li>MySQLi Extension (Prepared Statements)</li>
+          </ul>
+        </div>
+
+        <div class="tech-pill-row">
+          <span class="tech-pill">PHP 7.4+</span>
+          <span class="tech-pill">AJAX</span>
+          <span class="tech-pill">Cloudflare Tunnel</span>
+        </div>
+      </div>
+
+      <!-- Connector: Server <-> Database / Security -->
+      <div class="connector-col">
+        <div>
+          <div class="flow-tag">ตรวจสอบสิทธิ์</div>
+          <div class="bi-arrow"></div>
+        </div>
+        <div>
+          <div class="flow-tag">SQL Query (PDO/MySQLi)</div>
+          <div class="bi-arrow"></div>
+        </div>
+        <div>
+          <div class="flow-tag">Upload / Load Image</div>
+          <div class="bi-arrow"></div>
+        </div>
+      </div>
+
+      <!-- 3. RIGHT: DATABASE, SECURITY & STORAGE -->
+      <div class="right-col">
+        <!-- Security / Auth -->
+        <div class="service-card-purple">
+          <div class="service-header">
+            <span>🔒 Session & Auth Management</span>
+            <span style="font-size: 16px;">🛡️</span>
+          </div>
+          <div class="service-desc">
+            • ระบบยืนยันตัวตนผ่าน Session (<code>$_SESSION</code>)<br>
+            • จัดการสิทธิ์ผู้ใช้ (Role-Based: User / Admin)<br>
+            • Bcrypt Password Verification
+          </div>
+        </div>
+
+        <!-- MySQL Database -->
+        <div class="service-card-green">
+          <div class="service-header">
+            <span>🗄️ MySQL Database (fitbuddy_db)</span>
+            <span style="font-size: 16px;">💾</span>
+          </div>
+          <div class="service-desc">
+            • 7 Core Tables (InnoDB, utf8mb4)<br>
+            • ข้อมูลสมาชิก, กิจกรรมกีฬา, คำขอเข้าร่วม<br>
+            • Foreign Key (<code>ON DELETE CASCADE</code>)
+          </div>
+        </div>
+
+        <!-- Local File Storage -->
+        <div class="service-card-amber">
+          <div class="service-header">
+            <span>📁 Local File Storage (Uploads)</span>
+            <span style="font-size: 16px;">🖼️</span>
+          </div>
+          <div class="service-desc">
+            • <code>uploads/</code> (รูปโปรไฟล์ Avatar)<br>
+            • <code>uploads/gallery/</code> (แกลเลอรีรูปภาพกีฬา)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Note -->
+    <div class="bottom-note">
+      หมายเหตุ: ระบบทำงานบนเว็บเซิร์ฟเวอร์ Apache รองรับการเข้าถึงผ่านเว็บเบราว์เซอร์ได้ทั้งคอมพิวเตอร์ แท็บเล็ต และสมาร์ตโฟน (Responsive Web Design)
+    </div>
+  </div>
+
+  <script>
+    function downloadImage() {
+      const card = document.getElementById('architectureCard');
+      html2canvas(card, {
+        backgroundColor: '#060913',
+        scale: 2.5 // 4K Crisp output
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'FitBuddy_System_Architecture_HD.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+
+</body>
+</html>
